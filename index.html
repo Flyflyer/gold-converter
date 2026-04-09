@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>美元盎司 ↔ 人民币克 换算</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#2563eb;
+      --accent-2:#dbeafe;
+      --ok:#059669;
+      --warn:#b45309;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+    body{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+    .wrap{max-width:760px;margin:0 auto}
+    .hero{padding:18px 18px 12px;margin-bottom:14px}
+    .title{font-size:28px;font-weight:800;line-height:1.2;margin:0 0 10px;letter-spacing:.2px}
+    .subtitle{margin:0;color:var(--muted);line-height:1.7;font-size:14px}
+    .card{
+      background:var(--card);
+      border:1px solid rgba(229,231,235,.9);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-bottom:14px;
+    }
+    .section-title{margin:0 0 10px;font-size:18px;font-weight:750}
+    .mini{color:var(--muted);font-size:13px;line-height:1.7}
+    .muted-strong{color:#374151;font-weight:700}
+    .converter-grid{display:grid;gap:12px}
+    @media (min-width:640px){.converter-grid{grid-template-columns:1fr 64px 1fr;align-items:end}}
+    .converter-grid.reversed .field-a{order:3}
+    .converter-grid.reversed .swap-wrap{order:2}
+    .converter-grid.reversed .field-b{order:1}
+    .row{display:grid;gap:12px}
+    @media (min-width:640px){.row.two{grid-template-columns:1fr 1fr}}
+    label{display:block;font-size:14px;font-weight:700;margin:0 0 8px;color:#1f2937}
+    input[type="number"]{
+      width:100%;
+      appearance:textfield;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:15px 14px;
+      font-size:18px;
+      line-height:1.2;
+      background:#fff;
+      color:#111827;
+      outline:none;
+      transition:border-color .15s ease, box-shadow .15s ease;
+    }
+    input[type="number"]:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    }
+    .hint{margin-top:7px;color:var(--muted);font-size:12px;line-height:1.6}
+    .swap-wrap{display:flex;align-items:center;justify-content:center}
+    .swap-btn{
+      width:56px;height:56px;border-radius:18px;border:none;background:#eef2ff;color:#3730a3;
+      font-size:22px;font-weight:800;cursor:pointer;
+    }
+    .status{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+      background:#f8fafc;border:1px solid var(--line);font-size:13px;color:#334155
+    }
+    .pill strong{font-weight:800;color:#0f172a}
+    .pill.ok{background:#ecfdf5;border-color:#bbf7d0;color:#065f46}
+    .pill.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    button{
+      border:none;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:750;
+      cursor:pointer;transition:transform .05s ease, opacity .15s ease;
+    }
+    button:active{transform:translateY(1px)}
+    .primary{background:var(--accent);color:#fff}
+    .secondary{background:#eef2ff;color:#3730a3}
+    .ghost{background:#f3f4f6;color:#374151}
+    .danger{background:#fef2f2;color:#b91c1c}
+    .divider{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:14px 0}
+    .result-card{padding:14px;border-radius:16px;border:1px solid var(--line);background:#fafafa}
+    .result-label{margin:0 0 8px;color:#475569;font-size:13px;font-weight:700}
+    .result-value{font-size:26px;font-weight:850;line-height:1.2;word-break:break-all}
+    .small-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .small-actions button{padding:8px 10px;font-size:13px;border-radius:10px}
+    .foot{padding:2px 2px 10px;color:var(--muted);font-size:12px;line-height:1.7}
+    a{color:#2563eb;text-decoration:none}
+    a:hover{text-decoration:underline}
+    .tag{
+      display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;background:var(--accent-2);
+      color:#1d4ed8;font-size:12px;font-weight:800;vertical-align:middle
+    }
+    .footer-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1 class="title">美元盎司 ↔ 人民币克</h1>
+      <p class="subtitle">提供 <span class="muted-strong">美元/盎司</span> 与 <span class="muted-strong">人民币/克</span> 的双向联动换算，中间按钮可切换左右布局。页面默认使用公开免 key 汇率源，并在打开时自动抓取一次 <strong>USD/CNH</strong>。公开汇率存在刷新延迟，若需更接近实时的价格，可前往 <a href="https://www.google.com/finance/quote/USD-CNH" target="_blank" rel="noopener">Google Finance 的 USD/CNH 页面</a> 查询后手动输入。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">直接换算 <span id="layoutBadge" class="tag">可左右对调</span></h2>
+
+      <div id="converterGrid" class="converter-grid">
+        <div class="field-a">
+          <label for="usdOz">美元/盎司（USD/oz）</label>
+          <input id="usdOz" type="number" step="any" inputmode="decimal" placeholder="例如 3000" />
+          <div class="hint">可输入任意数字，不要求一定是当前国际报价。</div>
+        </div>
+
+        <div class="swap-wrap">
+          <button class="swap-btn" id="swapBtn" title="对调左右位置">⇄</button>
+        </div>
+
+        <div class="field-b">
+          <label for="rmbGram">人民币/克（CNH/g）</label>
+          <input id="rmbGram" type="number" step="any" inputmode="decimal" placeholder="例如 658.88" />
+          <div class="hint">适用于贵金属等按金衡盎司计价的常见场景。</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row two">
+        <div class="result-card">
+          <p class="result-label">美元/盎司</p>
+          <div id="showUsdOz" class="result-value">—</div>
+          <div class="small-actions">
+            <button class="ghost" data-copy="showUsdOz">复制</button>
+          </div>
+        </div>
+        <div class="result-card">
+          <p class="result-label">人民币/克</p>
+          <div id="showRmbGram" class="result-value">—</div>
+          <div class="small-actions">
+            <button class="ghost" data-copy="showRmbGram">复制</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="mini">
+        公式：<strong>人民币/克 = 美元/盎司 × USD/CNH ÷ 31.1034768</strong>；<strong>美元/盎司 = 人民币/克 × 31.1034768 ÷ USD/CNH</strong>。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">当前汇率 <span id="modeBadge" class="tag">自动汇率</span></h2>
+      <div class="row two">
+        <div>
+          <label for="rateInput">USD/CNH</label>
+          <input id="rateInput" type="number" step="0.000001" inputmode="decimal" placeholder="例如 6.831161" />
+          <div class="hint">支持手动输入更实时的 USDCNH，也可点击按钮重新抓取公开汇率。若需查看更接近实时的价格，可前往 <a href="https://www.google.com/finance/quote/USD-CNH" target="_blank" rel="noopener">Google Finance</a> 查询后填入。</div>
+        </div>
+        <div>
+          <label>汇率状态</label>
+          <div class="status">
+            <div id="ratePill" class="pill"><strong>未载入</strong></div>
+            <div id="timePill" class="pill">更新时间：—</div>
+          </div>
+          <div id="sourceNote" class="hint">页面每次打开时都会自动抓取一次公开汇率。公开汇率源存在刷新延迟。</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="fetchBtn">重新抓取公开汇率</button>
+        <button class="secondary" id="useManualBtn">使用当前输入汇率</button>
+        <button class="ghost" id="useAutoBtn">切回自动汇率</button>
+        <button class="danger" id="clearBtn">清空全部输入</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">使用说明</h2>
+      <p class="mini">本页面可直接在浏览器中打开并完成本地计算；若涉及联网抓取汇率，本地 HTML 文件在部分手机浏览器中的外部请求支持会存在差异。若需要更稳定地使用自动汇率，建议部署到 GitHub Pages、Cloudflare Pages 等静态网页托管服务后再访问。当前默认公开汇率源存在刷新延迟；若需要更接近实时的 USDCNH，可参考 <a href="https://www.google.com/finance/quote/USD-CNH" target="_blank" rel="noopener">Google Finance 的 USD/CNH 页面</a> 并手动输入。</p>
+      <p class="mini">页面会将上次输入的数字、汇率和左右布局保存在本机浏览器中；下次打开时会自动恢复，并在启动时自动尝试抓取新的公开汇率。</p>
+    </div>
+
+    <div class="foot">
+      公开汇率源需要署名：
+      <a class="footer-link" href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by ExchangeRate-API</a>
+    </div>
+  </div>
+
+  <script>
+    const TROY_OUNCE = 31.1034768;
+    const STORAGE_KEY = "usd_cnh_mobile_converter_v4";
+
+    const els = {
+      converterGrid: document.getElementById("converterGrid"),
+      layoutBadge: document.getElementById("layoutBadge"),
+      swapBtn: document.getElementById("swapBtn"),
+      rateInput: document.getElementById("rateInput"),
+      fetchBtn: document.getElementById("fetchBtn"),
+      useManualBtn: document.getElementById("useManualBtn"),
+      useAutoBtn: document.getElementById("useAutoBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      ratePill: document.getElementById("ratePill"),
+      timePill: document.getElementById("timePill"),
+      sourceNote: document.getElementById("sourceNote"),
+      modeBadge: document.getElementById("modeBadge"),
+      usdOz: document.getElementById("usdOz"),
+      rmbGram: document.getElementById("rmbGram"),
+      showUsdOz: document.getElementById("showUsdOz"),
+      showRmbGram: document.getElementById("showRmbGram")
+    };
+
+    let state = {
+      autoRate: null,
+      autoTime: "",
+      manualRate: null,
+      useManual: false,
+      usdOz: "",
+      rmbGram: "",
+      isReversed: false
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      } catch (e) {}
+    }
+
+    function isFiniteNumber(v) {
+      return v !== null && v !== "" && Number.isFinite(Number(v));
+    }
+
+    function fmt(v, digits = 4) {
+      if (!isFiniteNumber(v)) return "—";
+      return Number(v).toLocaleString("zh-CN", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function effectiveRate() {
+      if (state.useManual && isFiniteNumber(state.manualRate)) return Number(state.manualRate);
+      if (isFiniteNumber(state.autoRate)) return Number(state.autoRate);
+      return null;
+    }
+
+    function setLayout() {
+      els.converterGrid.classList.toggle("reversed", !!state.isReversed);
+      els.layoutBadge.textContent = state.isReversed ? "已对调" : "可左右对调";
+    }
+
+    function setStatus() {
+      const rate = effectiveRate();
+
+      if (rate) {
+        const source = state.useManual ? "手动汇率生效" : "自动汇率生效";
+        els.ratePill.className = state.useManual ? "pill warn" : "pill ok";
+        els.ratePill.innerHTML = `<strong>${source}</strong> ${fmt(rate, 6)}`;
+      } else {
+        els.ratePill.className = "pill";
+        els.ratePill.innerHTML = "<strong>未载入</strong>";
+      }
+
+      if (state.useManual) {
+        els.timePill.textContent = "来源：手动输入的 USDCNH";
+        els.modeBadge.textContent = "手动汇率";
+        els.sourceNote.textContent = "当前使用的是手动输入的汇率。";
+        els.rateInput.value = isFiniteNumber(state.manualRate) ? Number(state.manualRate) : "";
+      } else {
+        els.timePill.textContent = state.autoTime ? `自动更新时间：${state.autoTime}` : "自动更新时间：—";
+        els.modeBadge.textContent = "自动汇率";
+        els.sourceNote.textContent = "页面每次打开时都会自动抓取一次公开汇率。";
+        els.rateInput.value = isFiniteNumber(state.autoRate) ? Number(state.autoRate) : "";
+      }
+    }
+
+    function updateOutputCards() {
+      els.showUsdOz.textContent = fmt(els.usdOz.value, 6);
+      els.showRmbGram.textContent = fmt(els.rmbGram.value, 6);
+    }
+
+    function syncInputsToState() {
+      state.usdOz = els.usdOz.value;
+      state.rmbGram = els.rmbGram.value;
+      saveState();
+    }
+
+    function updateFrom(source) {
+      const rate = effectiveRate();
+      if (!rate) {
+        updateOutputCards();
+        syncInputsToState();
+        return;
+      }
+
+      if (source === "usdOz") {
+        const usdOz = Number(els.usdOz.value);
+        if (!isFiniteNumber(usdOz)) {
+          els.rmbGram.value = "";
+          updateOutputCards();
+          syncInputsToState();
+          return;
+        }
+        els.rmbGram.value = (usdOz * rate / TROY_OUNCE).toFixed(6);
+      }
+
+      if (source === "rmbGram") {
+        const rmbGram = Number(els.rmbGram.value);
+        if (!isFiniteNumber(rmbGram)) {
+          els.usdOz.value = "";
+          updateOutputCards();
+          syncInputsToState();
+          return;
+        }
+        els.usdOz.value = (rmbGram * TROY_OUNCE / rate).toFixed(6);
+      }
+
+      updateOutputCards();
+      syncInputsToState();
+    }
+
+    function lastNonEmptyField() {
+      if (els.usdOz.value !== "") return "usdOz";
+      if (els.rmbGram.value !== "") return "rmbGram";
+      return null;
+    }
+
+    function restoreInputs() {
+      els.usdOz.value = state.usdOz ?? "";
+      els.rmbGram.value = state.rmbGram ?? "";
+      updateOutputCards();
+    }
+
+    function clearAll() {
+      els.usdOz.value = "";
+      els.rmbGram.value = "";
+      state.usdOz = "";
+      state.rmbGram = "";
+      saveState();
+      updateOutputCards();
+    }
+
+    async function fetchPublicRate(silent = false) {
+      els.fetchBtn.disabled = true;
+      els.fetchBtn.textContent = "抓取中…";
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+        const data = await res.json();
+
+        if (data.result !== "success" || !data.rates || !data.rates.CNH) {
+          throw new Error("公开汇率返回异常");
+        }
+
+        state.autoRate = Number(data.rates.CNH);
+        state.autoTime = data.time_last_update_utc || new Date().toISOString();
+        if (!state.useManual) {
+          els.rateInput.value = state.autoRate;
+        }
+        saveState();
+        setStatus();
+
+        const field = lastNonEmptyField();
+        if (field) updateFrom(field);
+      } catch (err) {
+        if (!silent) {
+          alert("公开汇率抓取失败。可先手动输入当前 USDCNH。");
+        }
+      } finally {
+        els.fetchBtn.disabled = false;
+        els.fetchBtn.textContent = "重新抓取公开汇率";
+      }
+    }
+
+    function useCurrentRateAsManual() {
+      const inputRate = Number(els.rateInput.value);
+      if (!isFiniteNumber(inputRate) || inputRate <= 0) {
+        alert("请先输入有效的 USDCNH。");
+        return;
+      }
+      state.manualRate = inputRate;
+      state.useManual = true;
+      saveState();
+      setStatus();
+      const field = lastNonEmptyField();
+      if (field) updateFrom(field);
+    }
+
+    function switchToAuto() {
+      state.useManual = false;
+      saveState();
+      setStatus();
+      const field = lastNonEmptyField();
+      if (field) updateFrom(field);
+      fetchPublicRate(true);
+    }
+
+    function bindEvents() {
+      els.swapBtn.addEventListener("click", () => {
+        state.isReversed = !state.isReversed;
+        setLayout();
+        saveState();
+      });
+
+      els.fetchBtn.addEventListener("click", () => fetchPublicRate(false));
+      els.useManualBtn.addEventListener("click", useCurrentRateAsManual);
+      els.useAutoBtn.addEventListener("click", switchToAuto);
+      els.clearBtn.addEventListener("click", clearAll);
+
+      els.rateInput.addEventListener("input", () => {
+        const v = els.rateInput.value.trim();
+        state.manualRate = v === "" ? null : Number(v);
+        saveState();
+        if (state.useManual) {
+          setStatus();
+          const field = lastNonEmptyField();
+          if (field) updateFrom(field);
+        }
+      });
+
+      els.usdOz.addEventListener("input", () => updateFrom("usdOz"));
+      els.rmbGram.addEventListener("input", () => updateFrom("rmbGram"));
+
+      document.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-copy");
+          const text = document.getElementById(id).textContent;
+          if (!text || text === "—") return;
+          try {
+            await navigator.clipboard.writeText(text.replace(/,/g, ""));
+            const original = btn.textContent;
+            btn.textContent = "已复制";
+            setTimeout(() => btn.textContent = original, 1200);
+          } catch (e) {
+            alert("复制失败，请手动复制。");
+          }
+        });
+      });
+    }
+
+    async function init() {
+      loadState();
+      restoreInputs();
+      setLayout();
+      setStatus();
+      bindEvents();
+
+      const field = lastNonEmptyField();
+      if (field) updateFrom(field);
+
+      fetchPublicRate(true);
+    }
+
+    init();
+  </script>
+</body>
+</html>
